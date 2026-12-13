@@ -39,7 +39,7 @@ are born with the new value.
 local MOD = "AdditionalStorageSlotsLua"
 -- Mod version (semver), in a single place: the log shows it, tools/package.py reads it for the
 -- zip name, and CHANGELOG.md says what changed in each one. Behavior changed: bump the version.
-local VERSION = "1.3.1"
+local VERSION = "1.3.2"
 local INVENTORY_CLASS = "/Script/Dominion.InventoryComponent"
 -- Bounds for the config value: zero or negative makes no sense, and a huge array weighs on the
 -- network (the whole ItemSlots goes to every player that opens the chest).
@@ -52,18 +52,33 @@ local PATCH_DELAY_MS = 250
 
 local function log(msg) print(("[%s] %s\n"):format(MOD, msg)) end
 
-local function mod_dir()
+-- Where Config/Config.txt may be. The mod folder is two levels above this script, whatever the
+-- case of the scripts folder: the Windows UE4SS loads it as "...\Scripts\main.lua" (capital S)
+-- even when the folder on disk is "scripts", and 1.3.0/1.3.1 matched only "/scripts/", so on
+-- Windows they found no config and did nothing. Fallback: relative to UE4SS's working directory
+-- (the ue4ss folder), where the mods live under Mods/.
+local function config_candidates()
   local source = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("\\", "/")
-  return source:match("^(.*)/scripts/[^/]+$") or "."
+  local candidates = {}
+  local dir = source:match("^(.*)/[^/]+/[^/]+$")
+  if dir then candidates[#candidates + 1] = dir .. "/Config/Config.txt" end
+  candidates[#candidates + 1] = "Mods/" .. MOD .. "/Config/Config.txt"
+  candidates[#candidates + 1] = "ue4ss/Mods/" .. MOD .. "/Config/Config.txt"
+  return candidates
 end
 
-local function read_config(path)
+local function read_config(candidates)
   local config, count = {}, 0
-  local file = io.open(path, "r")
+  local file, path
+  for _, candidate in ipairs(candidates) do
+    file = io.open(candidate, "r")
+    if file then path = candidate break end
+  end
   if not file then
-    log("no " .. path .. ": nothing will be changed")
+    log("no Config.txt (tried " .. table.concat(candidates, ", ") .. "): nothing will be changed")
     return config, 0
   end
+  log("config: " .. path)
   for raw in file:lines() do
     -- A BOM at the start of the file (Windows editor) would stick to the first name.
     local line = raw:gsub("^\239\187\191", ""):gsub("[#;].*$", "")
@@ -82,7 +97,7 @@ local function read_config(path)
   return config, count
 end
 
-local CONFIG, CONFIGURED = read_config(mod_dir() .. "/Config/Config.txt")
+local CONFIG, CONFIGURED = read_config(config_candidates())
 
 local function name_of(obj)
   local ok, name = pcall(function() return obj:GetFName():ToString() end)

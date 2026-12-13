@@ -3,6 +3,13 @@
 Version in `scripts/main.lua` (`VERSION`), semver: a fix bumps the last number, a new class or
 feature bumps the middle one, a change that requires editing the config bumps the first.
 
+## 1.3.2
+- Fix: on Windows the mod did not find `Config/Config.txt` and changed nothing (log: "no
+  ./Config/Config.txt"). UE4SS loads the script as `...\Scripts\main.lua` (capital S) and the
+  lookup expected `/scripts/`. The mod folder is now taken as two levels above the script,
+  whatever the case, with `Mods/AdditionalStorageSlotsLua/Config/Config.txt` (relative to the
+  ue4ss folder) as a fallback. The log now says which Config.txt was read.
+
 ## 1.3.1
 - Log messages, comments and docs in English. No behavior change.
 - Linux: targets the `linux` branch of [ocristopfer/RE-UE4SS](https://github.com/ocristopfer/RE-UE4SS)
