@@ -15,7 +15,7 @@ Lua version - Windows and Linux - of the effect of
   mod or the original, **with the same values**.
 
 Drop-in zips (`-windows`/`-linux`) and the UE4SS each platform needs: see the
-[repository README](../../README.md#installing).
+[install guide](../../../docs/install.md).
 
 ## Config
 

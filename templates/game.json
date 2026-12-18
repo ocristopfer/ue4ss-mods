@@ -1,0 +1,9 @@
+{
+  "name": "{{GAME_TITLE}}",
+  "engine": "Unreal Engine x.y",
+  "install_root": "the folder that contains Binaries/",
+  "linux": {
+    "server": true,
+    "notes": ""
+  }
+}

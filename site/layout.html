@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<link rel="stylesheet" href="${root}assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d97706'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3Elua%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="${root}"><span class="logo">lua</span> ue4ss-mods</a>
+    <nav>
+      <a href="${root}#mods">Mods</a>
+      <a href="${root}install/">Install</a>
+      <a href="${root}migrating/">Migrate a mod</a>
+      <a href="${root}contributing/">Contribute</a>
+      <a href="$repo">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+$content
+</main>
+<footer class="wrap foot">
+  <p>Lua mods for <a href="https://github.com/UE4SS-RE/RE-UE4SS">UE4SS</a> that run on Windows and on Linux
+  dedicated servers (<a href="https://github.com/ocristopfer/RE-UE4SS/tree/linux">ocristopfer/RE-UE4SS</a>).
+  Mods are original code under their own license; the games and the mods that inspired them belong to their
+  authors. Built from <a href="$repo/commit/$commit"><code>$commit_short</code></a>.</p>
+</footer>
+<script src="${root}assets/site.js" defer></script>
+</body>
+</html>

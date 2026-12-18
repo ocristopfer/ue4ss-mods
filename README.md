@@ -1,99 +1,75 @@
 # ue4ss-mods
 
-Unreal game mods written in **Lua for UE4SS**, running the same way on **Windows** (official
-[RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS)) and on **Linux** (dedicated servers, with the
-`linux` branch of the fork [ocristopfer/RE-UE4SS](https://github.com/ocristopfer/RE-UE4SS/tree/linux)).
+Unreal game mods written in **Lua for UE4SS**, for **several games**, running the same way on
+**Windows** (official [RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS)) and on **Linux**
+dedicated servers (the `linux` branch of the fork
+[ocristopfer/RE-UE4SS](https://github.com/ocristopfer/RE-UE4SS/tree/linux)).
 
-The goal is to bring here mods that only exist as Windows `.dll` files (UE4SS C++ mods), which a
-Linux server cannot load: instead of converting the DLL, we find out what it does in the game and
-write the same effect in Lua, with our own code.
+**Site: <https://ocristopfer.github.io/ue4ss-mods/>** - every mod, its downloads and docs.
+
+A Linux server cannot load Windows-only mods: a UE4SS C++ mod is a `.dll`, and a Lua mod written
+on Windows often trips on the case-sensitive file system, `\` paths or the missing keyboard. This
+repository is where such mods are brought over:
+
+- a **Lua mod made for Windows** is migrated with one command, which fixes the mechanical parts
+  and lists what is left - [docs/migrating.md](docs/migrating.md);
+- a **C++ mod** cannot be converted: we find out what it does in the game and write the same
+  effect in Lua, with our own code.
 
 ## Mods
 
-| game | mod | what it does | idea from |
-|---|---|---|---|
-| RuneScape: Dragonwilds | [AdditionalStorageSlotsLua](dragonwilds/AdditionalStorageSlotsLua) | more slots in chests (iron chest included), racks and the player inventory | AdditionalStorageSlots, by Mathayuss (Nexus, Windows-only C++ mod) |
+The list, with downloads, is on the [site](https://ocristopfer.github.io/ue4ss-mods/) (and in
+[`mods.json`](https://ocristopfer.github.io/ue4ss-mods/mods.json) for tools).
+
+| game | mod | what it does |
+|---|---|---|
+| RuneScape: Dragonwilds | [AdditionalStorageSlotsLua](games/dragonwilds/AdditionalStorageSlotsLua) | more slots in chests, racks and the player inventory |
 
 ## Installing
 
-Each release has three zips per mod (built by `tools/package.py`, see [Packaging](#packaging)):
-
-| zip | contents | how to install |
-|---|---|---|
-| `<game>-<Mod>-<version>-windows.zip` | `Binaries/Win64/ue4ss/Mods/<Mod>/...` | extract into the game folder that contains `Binaries/` |
-| `<game>-<Mod>-<version>-linux.zip` | `Binaries/Linux/ue4ss/Mods/<Mod>/...` | extract into the game folder that contains `Binaries/` |
-| `<game>-<Mod>-<version>.zip` | `<Mod>/...` | extract into the `Mods/` folder by hand |
-
-The `-windows`/`-linux` zips are **drop-in**: they mirror the game's folder, so extracting them
-(overwriting) puts the mod in place and replaces an older version of it. They only write inside
-the mod's own folder - `mods.txt` and other mods are left alone; the mod's `enabled.txt` turns it
-on. Updating overwrites `Config/Config.txt` too: keep a copy of yours if you changed it.
-
-```bash
-# Linux server: the folder that contains Binaries/ (e.g. <Server>/<Project>/)
-unzip -o dragonwilds-AdditionalStorageSlotsLua-1.3.1-linux.zip -d <Server>/<Project>/
-```
-
-**UE4SS itself** has to be installed first:
-
-- **Windows (client or server):** install [RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS/releases)
-  in the game. Mods go in `<Game>/Binaries/Win64/ue4ss/Mods/`.
-- **Linux (dedicated server):** install a `linux-*` release of
-  [ocristopfer/RE-UE4SS](https://github.com/ocristopfer/RE-UE4SS/releases) as described in its
-  [docs/linux.md](https://github.com/ocristopfer/RE-UE4SS/blob/linux/docs/linux.md):
-  `libUE4SS.so`, `UE4SS-settings.ini` and `Mods/shared` in `<Game>/Binaries/Linux/ue4ss/`, and the
-  server started with `LD_PRELOAD=<...>/ue4ss/libUE4SS.so`. Mods go in
-  `<Game>/Binaries/Linux/ue4ss/Mods/`. Games with a modified engine (Dragonwilds) also need the
-  `VTableLayout.ini`/`UE4SS_Signatures/` generated from the server's `.sym` (see the same doc).
+UE4SS first, then the mod's `-linux.zip` or `-windows.zip` extracted into the folder that
+contains `Binaries/`: [docs/install.md](docs/install.md).
 
 ## Layout
 
 ```
-<game>/<Mod>/            exactly the folder that goes into .../ue4ss/Mods/
-  scripts/main.lua        the mod
-  Config/                 what the server owner tunes
-  enabled.txt             turns the mod on without touching mods.txt
-  CHANGELOG.md            what changed in each version
-<game>/.testbed/          checkers used in tests (not packaged)
-tools/package.py          builds the zips of every mod in dist/
+games/<game>/game.json              the game: name, engine, where UE4SS keeps mods, Linux notes
+games/<game>/<Mod>/                 exactly the folder that goes into .../ue4ss/Mods/
+  scripts/main.lua                    the mod; `local VERSION = "x.y.z"` is its version
+  Config/                             what the server owner tunes
+  enabled.txt                         turns the mod on without touching mods.txt
+  mod.json                            manifest: title, summary, platforms tested, credits (not packaged)
+  README.md, CHANGELOG.md
+games/<game>/.testbed/              checkers used in tests (not packaged)
+templates/                          what tools/new_mod.py copies for a new mod or game
+tools/                              check, package, migrate, release, site (Python, stdlib)
+site/                               layout and assets of the GitHub Pages site
+docs/                               install and migration guides (also pages of the site)
 ```
 
-## Rules
-
-- **Lua only.** That is what makes the same file run on both platforms. No `.dll` or `.so`
-  here: a native mod would have to be built twice, against two different UE4SS builds.
-- **Original code.** The original mod tells us WHAT to do (by measuring the game); the code here
-  is not a copy of it, and the mod's README credits the idea. Same config format as the original,
-  when there is one, so the server and the players use the same values.
-- **Works with UE4SS starting before OR after the world.** On Windows, and on Linux with
-  `LD_PRELOAD`, UE4SS starts before the map; a build that starts late finds the save already
-  loaded. A mod that only acts "when the object is born" misses everything that already existed:
-  scan what exists AND listen for what is born.
-- **Touch game objects on the game thread** (`ExecuteInGameThread`): `ExecuteWithDelay` and the
-  `NotifyOnNewObject` of a background load run outside it.
-- **Version in `scripts/main.lua`** (`local VERSION = "x.y.z"`, semver), shown in the log on
-  startup. Behavior changed: bump the version, write it in the mod's `CHANGELOG.md` and tag the
-  commit `<game>/<Mod>/v<version>`. Server and players on the SAME version.
-- Everything in English: comments (explaining WHY - what was measured in the game), log
-  messages, docs, identifiers and file names.
-
-## Testing
-
-The mods are tested on the real dedicated server, in Docker, with the Linux build of
-[ocristopfer/RE-UE4SS](https://github.com/ocristopfer/RE-UE4SS/tree/linux). Each game's checker
-lives in `<game>/.testbed/`: a Lua script dropped in as an extra mod that logs what the mod
-changed.
-
-## Packaging
+## Tools
 
 ```bash
-python tools/package.py
-# dist/dragonwilds-AdditionalStorageSlotsLua-1.3.1.zip
-# dist/dragonwilds-AdditionalStorageSlotsLua-1.3.1-windows.zip
-# dist/dragonwilds-AdditionalStorageSlotsLua-1.3.1-linux.zip
+python tools/new_mod.py <game> <Mod> --summary "..."     # new mod (and game) from the template
+python tools/migrate.py <folder|zip> <game> --license MIT --author "..."   # bring a Windows Lua mod
+python tools/portability.py <mod folder>                  # what breaks on Linux, file:line
+python tools/check.py                                     # every manifest, version and portability rule
+python tools/package.py [<game>/<Mod>]                    # the zips, in dist/
+python tools/build_site.py                                # the site, in _site/ (pip install markdown)
 ```
+
+## Releases
+
+Automatic. Each mod is versioned on its own: bump `VERSION` in `scripts/main.lua`, add the
+`## x.y.z` section to its `CHANGELOG.md`, and merge to `main`. The **Release** workflow then
+creates the tag `<game>/<Mod>/v<version>` and a GitHub release with the three zips, a
+`SHA256SUMS` file and the changelog as notes, and rebuilds the site. A version already released
+is skipped; a version lower than the last release fails the check. Pull requests run
+`tools/check.py`, package every mod and build the site.
+
+More: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). The mods are original code; the original mods that inspired them belong to
-their authors and are not included here.
+[MIT](LICENSE), unless a mod's `mod.json` says otherwise (a migrated mod keeps its author's
+license). The games, and the mods that inspired the rewrites, belong to their authors.
