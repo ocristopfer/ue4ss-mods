@@ -23,7 +23,7 @@ Only the latest version of each mod receives fixes.
 
 ## Scope
 
-In scope: the mods and `tools/package.py` in this repository — for example a
+In scope: the mods and the tools in `tools/` — for example a
 mod reading or writing files outside its own folder, a config value that can
 execute code, or a way for a **player connected to a server** to abuse a mod's
 behaviour (crash the server, corrupt saves, gain items or access they shouldn't).

@@ -1,0 +1,14 @@
+{
+  "name": "{{MOD}}",
+  "title": "{{TITLE}}",
+  "summary": "{{SUMMARY}}",
+  "side": "{{SIDE}}",
+  "platforms": {
+    "linux": "untested",
+    "windows": "untested"
+  },
+  "origin": "{{ORIGIN}}",
+  "license": "{{LICENSE}}",
+  "credits": [],
+  "tags": []
+}

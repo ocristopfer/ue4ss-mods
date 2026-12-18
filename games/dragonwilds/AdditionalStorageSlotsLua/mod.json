@@ -1,0 +1,20 @@
+{
+  "name": "AdditionalStorageSlotsLua",
+  "title": "Additional Storage Slots (Lua)",
+  "summary": "More slots in chests (iron chest included), crates, barrels, lumber storage, racks and the player inventory.",
+  "side": "both",
+  "platforms": {
+    "linux": "tested",
+    "windows": "untested"
+  },
+  "origin": "rewrite",
+  "license": "MIT",
+  "credits": [
+    {
+      "who": "Mathayuss",
+      "what": "the idea and the Config.txt format (AdditionalStorageSlots, Windows-only C++ mod)",
+      "url": "https://www.nexusmods.com/runescapedragonwilds/mods/37"
+    }
+  ],
+  "tags": ["inventory", "storage", "server"]
+}

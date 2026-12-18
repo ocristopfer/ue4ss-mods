@@ -1,0 +1,70 @@
+# main: release every mod whose VERSION (scripts/main.lua) has no release yet, then rebuild the
+# GitHub Pages site. Tag: <game>/<Mod>/v<version>. A version already released is skipped, so a
+# push that does not bump any VERSION only refreshes the site.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r tests/requirements.txt
+      - name: Check (nothing is released from a broken tree)
+        run: |
+          python tools/check.py
+          python -m unittest discover tests
+      - name: Publish missing releases
+        run: python tools/release.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  site:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements-site.txt
+      - name: Releases (real download links and version history)
+        run: gh api --paginate "repos/${{ github.repository }}/releases" --jq '.[]' > releases.jsonl
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python tools/build_site.py --releases releases.jsonl
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

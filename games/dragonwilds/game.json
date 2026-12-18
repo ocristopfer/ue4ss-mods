@@ -1,0 +1,9 @@
+{
+  "name": "RuneScape: Dragonwilds",
+  "engine": "Unreal Engine 5.6.1",
+  "install_root": "the folder that contains Binaries/ (the project folder of the client or of the dedicated server)",
+  "linux": {
+    "server": true,
+    "notes": "Modified engine: besides libUE4SS.so, the server needs the VTableLayout.ini and UE4SS_Signatures/ generated from its .sym, as described in the fork's docs/linux.md."
+  }
+}

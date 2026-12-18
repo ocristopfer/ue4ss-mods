@@ -1,0 +1,42 @@
+# Pull requests: the same checks the release relies on, plus the zips and the site as artifacts.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags: check.py refuses a version lower than the last release
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements-site.txt -r tests/requirements.txt
+      - name: Manifests, versions, changelog, portability
+        run: python tools/check.py
+      - name: Tests (real Lua 5.4)
+        run: python -m unittest discover tests -v
+      - name: Package
+        run: python tools/package.py
+      - name: Site
+        run: python tools/build_site.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zips
+          path: dist/*.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: _site
+          include-hidden-files: true
